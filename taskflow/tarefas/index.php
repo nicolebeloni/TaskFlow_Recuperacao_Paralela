@@ -1,7 +1,16 @@
 <?php require '../config/database.php';
 $pageTitle='Tarefas';$status=$_GET['status']??''
 ;$sql='SELECT * FROM tarefas';
-if($status!==''){$sql.=" WHERE status='Pendente'";} 
+
+if ($status !== '') {
+    $q = $pdo->prepare('SELECT * FROM tarefas WHERE status = ? ORDER BY prazo');
+    $q->execute([$status]);
+    $tarefas = $q->fetchAll();
+} else {
+    $sql .= ' ORDER BY prazo';
+    $tarefas = $pdo->query($sql)->fetchAll();
+}
+
 $sql.=' ORDER BY prazo';$tarefas=$pdo->query($sql)->fetchAll();require '../includes/header.php';
 ?><div class="head"><div><h1>Tarefas</h1>
 <p class="muted">Cadastre e acompanhe as atividades.</p>
